@@ -1,0 +1,5 @@
+{
+  "name": "桂林字牌大字牌",
+  "description": "桂林字牌（大字牌）数字化实现。包含正宗规则、胡数计算、不得入手及优先自摸吃等核心机制。",
+  "requestFramePermissions": []
+}

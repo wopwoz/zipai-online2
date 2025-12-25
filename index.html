@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>桂林字牌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body { margin: 0; background-color: #1a4731; overflow: hidden; }
+      
+      /* --- Enhanced Card Entry Animations (Hand/Deck -> Active Center) --- */
+      @keyframes flyFromBottom { 
+        0% { transform: translate(0, 40vh) scale(0.6) rotate(5deg); opacity: 0; } 
+        60% { transform: translate(0, -5px) scale(1.15) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+      @keyframes flyFromRight { 
+        0% { transform: translate(40vw, -10vh) scale(0.6) rotate(-15deg); opacity: 0; } 
+        60% { transform: translate(-10px, 0) scale(1.15) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+      @keyframes flyFromLeft { 
+        0% { transform: translate(-40vw, -10vh) scale(0.6) rotate(15deg); opacity: 0; } 
+        60% { transform: translate(10px, 0) scale(1.15) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+      
+      @keyframes flyFromDeckToBottom { 
+        0% { transform: translate(0, -50vh) scale(0.1) rotate(180deg); opacity: 0; } 
+        70% { transform: translate(0, 10px) scale(1.2) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+      @keyframes flyFromDeckToRight { 
+        0% { transform: translate(-40vw, -40vh) scale(0.1) rotate(180deg); opacity: 0; } 
+        70% { transform: translate(10px, 10px) scale(1.2) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+      @keyframes flyFromDeckToLeft { 
+        0% { transform: translate(40vw, -40vh) scale(0.1) rotate(180deg); opacity: 0; } 
+        70% { transform: translate(-10px, 10px) scale(1.2) rotate(0deg); opacity: 1; }
+        100% { transform: translate(0, 0) scale(1.1); opacity: 1; } 
+      }
+
+      /* --- Action Animations: Active Card -> Player Ground (With Settle Glow) --- */
+      @keyframes settleGlow {
+        0% { box-shadow: 0 0 0px rgba(250, 204, 21, 0); }
+        50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.8), 0 0 10px rgba(250, 204, 21, 1); transform: scale(1.25); }
+        100% { box-shadow: 0 0 0px rgba(250, 204, 21, 0); transform: scale(0.6); }
+      }
+
+      /* Base movement using absolute coordinates for animatingCard in App.tsx */
+      @keyframes move-active-bottom-to-bottom { 0% { left: 50%; top: 70%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 50%; top: 88%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-bottom-to-left   { 0% { left: 50%; top: 70%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 10%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-bottom-to-right  { 0% { left: 50%; top: 70%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 90%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+
+      @keyframes move-active-left-to-bottom   { 0% { left: 22%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 50%; top: 88%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-left-to-left     { 0% { left: 22%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 10%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-left-to-right    { 0% { left: 22%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 90%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+
+      @keyframes move-active-right-to-bottom  { 0% { left: 78%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 50%; top: 88%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-right-to-left    { 0% { left: 78%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 10%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+      @keyframes move-active-right-to-right   { 0% { left: 78%; top: 45%; transform: translate(-50%, -50%) scale(1.1); } 50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(1.3); } 100% { left: 90%; top: 50%; transform: translate(-50%, -50%) scale(0.6); opacity: 0.5; } }
+
+
+      /* --- Discard Pile Entry Animations (Active Center -> Discard Pile) --- */
+      @keyframes flyToDiscardBottom { 
+        0% { transform: translate(0, -30vh) scale(1.5); opacity: 0.8; filter: brightness(1.2); } 
+        50% { transform: translate(0, -15vh) scale(1.7); filter: brightness(1.5) drop-shadow(0 0 15px gold); }
+        100% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); } 
+      }
+      @keyframes flyToDiscardRight { 
+        0% { transform: translate(-30vw, 10vh) scale(1.5); opacity: 0.8; filter: brightness(1.2); } 
+        50% { transform: translate(-15vw, 5vh) scale(1.7); filter: brightness(1.5) drop-shadow(0 0 15px gold); }
+        100% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); } 
+      }
+      @keyframes flyToDiscardLeft { 
+        0% { transform: translate(30vw, 10vh) scale(1.5); opacity: 0.8; filter: brightness(1.2); } 
+        50% { transform: translate(15vw, 5vh) scale(1.7); filter: brightness(1.5) drop-shadow(0 0 15px gold); }
+        100% { transform: translate(0, 0) scale(1); opacity: 1; filter: brightness(1); } 
+      }
+
+      /* Utility Keyframes */
+      @keyframes meldPop { 0% { transform: scale(0.5); opacity: 0; filter: brightness(2); } 60% { transform: scale(1.15); opacity: 1; filter: brightness(1.2) drop-shadow(0 0 10px rgba(255,215,0,0.5)); } 100% { transform: scale(1); opacity: 1; filter: brightness(1); } }
+      @keyframes huScale { 0% { transform: scale(0) rotate(-10deg); opacity: 0; } 50% { transform: scale(1.6) rotate(5deg); opacity: 1; filter: drop-shadow(0 0 30px gold); } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+      @keyframes pulseGlow { 0% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.2); } 50% { box-shadow: 0 0 25px rgba(250, 204, 21, 0.6); } 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.2); } }
+
+      /* Class Utilities */
+      .animate-fly-bottom { animation: flyFromBottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+      .animate-fly-right { animation: flyFromRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+      .animate-fly-left { animation: flyFromLeft 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+      .animate-fly-deck-bottom { animation: flyFromDeckToBottom 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards; }
+      .animate-fly-deck-right { animation: flyFromDeckToRight 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards; }
+      .animate-fly-deck-left { animation: flyFromDeckToLeft 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards; }
+      
+      .animate-action-move { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); animation-fill-mode: forwards; }
+
+      .animate-discard-bottom { animation: flyToDiscardBottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+      .animate-discard-right { animation: flyToDiscardRight 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+      .animate-discard-left { animation: flyToDiscardLeft 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+      
+      .animate-meld-pop { animation: meldPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+      .animate-hu { animation: huScale 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+      .active-card-pulse { animation: pulseGlow 2s infinite ease-in-out; }
+      
+      .scrollbar-hide::-webkit-scrollbar { display: none; }
+      .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/client": "https://aistudiocdn.com/react-dom@^19.2.1/client",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "socket.io-client": "https://cdn.socket.io/4.7.2/socket.io.esm.min.js"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
